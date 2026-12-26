@@ -40,7 +40,7 @@ Muse 在核实过的 Orca 会话中发单。每条消息对应一个接单 Bot�
 【执行单】Muse → Bots Creater
 任务编号 / 版本：BOT-01 / v1
 当前有效包路径：D:\示例\BOT-01\任务包-v1.md
-任务：【创建 Orca Bot】清单核验员。使用 orca-bot-creator 提交本地创建卡片，回报位置，等 Shiyao 点击 Create bot 后再核实 ID、配置 SOUL.md。
+任务：【创建 Orca Bot】清单核验员。使用 orca-bot-builder 设计职责并提交本地创建卡片，回报位置，等 Shiyao 点击 Create bot 后再核实 ID、配置 SOUL.md。
 边界：只创建这一名 Bot，不代点、不改已有 Bot、不新增工具或技能、不启动清单核验。
 交付 / 证据：原卡片与确认记录、实际 ID、主目录和配置 / D:\示例\BOT-01\创建核查.md
 验收：A1 核实确认与实际身份。A2 核对职责、配置及权限。A3 核查技能和业务启动情况。

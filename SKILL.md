@@ -9,7 +9,8 @@ description: Muse 向本地 Orca Bots 派单时使用。适用于判断能否派
 
 - **Shiyao** 定目标、授权、裁决冲突并验收最终成果。
 - **Muse** 负责调度、查证、整合和汇报，不代替指定写作者执笔或指定规划者选候选。
-- **Bots Creater** 是 Muse [创建 Orca Bot](references/dispatch_sop.md#创建-orca-bot)的唯一执行者。只走标准流程，由该 Bot 使用 `orca-bot-creator` 提交提案，Shiyao 在 Orca 卡片确认创建。独立验收放行后，Muse 才能另派业务单。
+- **Bots Creater** 是 Muse [创建本地业务 Bot](references/dispatch_sop.md#创建-orca-bot)的唯一执行者。已获创建授权但本机缺少该角色时，Muse 先按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)将随包的 [bots-creater](bots-creater/) 复制到 `%USERPROFILE%\.orca\bots\`，核实 Orca 名册和会话。已有实例时直接复用，不覆盖。
+- 创建业务 Bot 只走标准流程。Bots Creater 使用 `orca-bot-builder` 提交提案，Shiyao 在 Orca 卡片确认创建。独立验收放行后，Muse 才能另派业务单。
 - **执行 Bot** 只接 Muse 的单，按当前有效任务包生产。
 - **复核者** 必须独立于生产者，任何人不得自审。指定 Shiyao 为唯一审核人时，其他检查仅供参考。
 

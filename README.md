@@ -6,7 +6,7 @@
 
 让 Muse 找到合适的 Bot、分配任务、核验交付。缺少合适的角色时，由 Bots Creater 提交创建提案。
 
-[流程总览](#流程总览) · [快速开始](#快速开始) · [首次部署](#首次部署) · [派单流程](#派单流程) · [本地验证](#本地验证) · [文档索引](#文档索引)
+[流程总览](#流程总览) · [快速开始](#快速开始) · [首次部署](#首次部署) · [创建 Bot 图解](bots-creater/README.md) · [派单流程](#派单流程) · [本地验证](#本地验证) · [文档索引](#文档索引)
 
 </div>
 
@@ -45,7 +45,7 @@ py -3 -X utf8 scripts/preflight_check.py "examples/任务包-v1.md"
 
 确认需要新角色后，可以直接给 Muse 一份有明确边界的请求。
 
-> Muse，授权在本地创建「清单核验员」。如果没有 Bots Creater，请引导我在 Orca 注册创建专员，授权你为它安装随包的职责和创建技能。新 Bot 只读取指定的两份清单并报告差异，不改原件、不增加费用或额外技能。把创建卡片的位置发给我，验收通过后先不要派业务。
+> Muse，授权在本地创建「清单核验员」。如果没有 Bots Creater，请引导我在 Orca 注册创建专员，授权你为它安装随包的职责、模板、合成脚本和创建技能。新 Bot 只读取指定的两份清单并报告差异，不改原件、不增加费用或额外技能。把创建卡片的位置发给我，验收通过后先不要派业务。
 
 ## 首次部署
 
@@ -58,16 +58,18 @@ py -3 -X utf8 scripts/preflight_check.py "examples/任务包-v1.md"
 | 已有待确认的卡片 | 返回原会话和卡片位置，等待确认，不重复创建。 |
 | 名册不可读、同名多例或仅有遗留目录 | 先核实身份和注册状态，不覆盖、不重复创建。 |
 
-需要首次注册时，在 Orca 的 **Bots → + → New bot → Start from scratch** 创建名为 `Bots Creater` 的专员，选择你本机可用且已授权的执行环境。Muse 核对实际 ID 与主目录后，仅为该实例安装以下两项。
+需要首次注册时，在 Orca 的 **Bots → + → New bot → Start from scratch** 创建名为 `Bots Creater` 的专员，选择你本机可用且已授权的执行环境。Muse 核对实际 ID 与主目录后，仅为这个新实例安装以下资源。
 
 ```text
 <本机创建专员的实际主目录>\
 ├── SOUL.md
+├── templates\execution_principles.md
+├── scripts\compose_soul.py
 └── skills\orca-bot-builder\    （完整技能目录，含 SKILL.md 和 LICENSE）
 ```
 
 > [!IMPORTANT]
-> **保留本机身份与记忆。** [随包目录](bots-creater/) 只提供职责和技能。不要把它整体复制成 Bot，也不要覆盖本机的 `bot.json`、`AGENTS.md`、`CLAUDE.md` 或记忆。完成后按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)回读核验。
+> **保留本机身份与记忆。** 已有创建专员可直接从新创建单指定的[随包目录](bots-creater/)读取资源，无需改动它的主目录。不要把整个目录复制成 Bot，也不要覆盖本机的 `bot.json`、`AGENTS.md`、`CLAUDE.md` 或记忆。完成后按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)回读核验。
 
 ## 派单流程
 
@@ -86,7 +88,11 @@ Muse 按职责匹配已有业务 Bot，按[任务难度和可用能力](referenc
 
 ### 创建新 Bot
 
-新建业务 Bot 始终走标准流程。Muse 将[创建单](templates/dispatch_message.md#创建单)交给 **Bots Creater**，由它在自己的会话中提交 Orca 卡片。
+第一次创建时，可跟着[创建 Bot 指南与流程图](bots-creater/README.md)操作。指南用「清单核验员」演示如何授权、确认卡片、验收和派发第一单。
+
+新建业务 Bot 始终走标准流程。Muse 将[创建单](templates/dispatch_message.md#创建单)交给 **Bots Creater**，由它在自己的会话中提交 Orca 卡片。确认后，专员按[合成步骤](bots-creater/SOUL.md#新-bot-的-soulmd)将[自主执行原则](bots-creater/templates/execution_principles.md)全文、版本号和角色边界写入新 Bot 的 `SOUL.md`。例如开发者可修复授权范围内的产物，复核者只能记录问题并退回。普通派单无需重复这些规则。
+
+原则版本与任务包版本独立。修订原则时更新模板标题中的版本号和创建示例。新 Bot 运行时无须访问模板，已有 Bot 不会被自动更新。
 
 - **提案待确认**　核对卡片上的名称、职责和配置，再点击 **Create bot**。已有卡片时沿用原单，不重复提交。
 - **已创建待验收**　核对实际 ID、主目录、`SOUL.md`、权限与技能。需要新增技能时，先审核来源、用途和安装范围。

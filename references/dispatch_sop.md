@@ -23,17 +23,17 @@
 
 1. **查重。** 按[本机环境](environment.md)核对 Orca 名册、主目录、会话和未决卡片。有未决提案时跟进原卡片。已有 `Bots Creater` 时按实际 ID 核验并复用，跳至第 4 步。名册不可读、同名多例或只有遗留目录时先查证，禁止覆盖或重复创建。
 2. **本机注册。** 确认没有可复用实例和未决提案后，请派单用户在 Orca 的 **Bots → + → New bot → Start from scratch** 中创建 `Bots Creater`，选择本机已授权、能提交创建提案的执行环境。刷新名册，用新 ID 对照实际主目录中的 `bot.json`，核实名称和会话。目录名可能带数字后缀，不能根据名称自行建目录。
-3. **只安装两项。** 对已核实的新实例，将随包的 [SOUL.md](../bots-creater/SOUL.md) 写入该实例的默认 `SOUL.md`，将 [orca-bot-builder](../bots-creater/skills/orca-bot-builder/) 完整复制到该实例的 `skills/orca-bot-builder/`，保留许可证。已有自定义职责或同名技能时先核对差异，内容一致则跳过，有冲突则停报。保留本机的 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和全部记忆。
-4. **回读验证。** 在目标会话核对实际职责，确认 `skills/orca-bot-builder/SKILL.md` 可读、创建提案功能可用。首次初始化后再次核对职责。缺件或身份不符时报告具体差异，按授权补齐，不能用试建业务 Bot 来验证。
+3. **安装创建资源。** 仅对新注册的创建专员，按[随包目录](../bots-creater/)的相对位置安装 [SOUL.md](../bots-creater/SOUL.md)、[原则模板](../bots-creater/templates/execution_principles.md)、[合成脚本](../bots-creater/scripts/compose_soul.py) 和完整的 [orca-bot-builder](../bots-creater/skills/orca-bot-builder/)（含许可证）。只替换新实例的默认职责，其他内容一致则跳过，有冲突则停报。保留本机的 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和全部记忆。
+4. **回读验证。** 在目标会话核实职责、创建技能与提案功能。新注册的专员还须核实模板和脚本，首次初始化后再次核对。已有专员按下节从本单指定目录读取创建资源，不向其主目录补写文件。缺件或身份不符时报告具体差异，不试建业务 Bot。
 
 ### 创建 Orca Bot
 
 1. **区分意图。** 仅评估需求、拟职责、复核或维护已有 Bot 时不发创建单。确需新建时，Muse 先查原单日志、会话中的未决卡片和名册，核实[授权](authorization.md)覆盖创建与配置。已有提案就跟进原卡片，即使名册尚无新 ID 也不重派。目标已存在或职责重叠时先核实能否复用。
 2. **锁定收件人。** 在本机 Orca 名册中核对 `Bots Creater` 的实际 ID 与目标会话。若不存在，先按[首次部署步骤](#首次部署-bots-creater)处理。确认该 Bot 主目录下的 `skills/orca-bot-builder/SKILL.md` 可读。按[模型路由](model_routing.md#派单与核验)核对实际生效的模型、Fast 授权及预算。核对失败时暂停并向派单用户报告。Muse 不代建业务 Bot，也不转给其他 Bot。
-3. **发标准单。** 参照[任务包示例](../examples/任务包-v1.md)和[创建消息](../templates/dispatch_message.md#创建单)，写明新 Bot 的职责、禁区、权限、配置、技能需求与证据路径。按[模型路由](model_routing.md)分别记录创建工作的档位和新 Bot 的常规档位。预检任务包与待发正文，发单后核对回执。由 Bots Creater 在自己的会话中使用本机已核实的 [orca-bot-builder](../bots-creater/skills/orca-bot-builder/SKILL.md)，只交付任务包约定的职责文件、Runbook 或头像候选。
+3. **发标准单。** 参照[任务包示例](../examples/任务包-v1.md)和[创建消息](../templates/dispatch_message.md#创建单)，写明职责、读写范围、禁区、停报条件、配置、技能需求与证据路径。按[模型路由](model_routing.md)为创建工作和新 Bot 分别定档。把本单工作目录、创建资源目录的完整路径和模板标题中的版本写入任务包。资源目录默认用本技能包的 `bots-creater/`，也可用内容一致的专员本机副本。确认专员能读取[合成步骤](../bots-creater/SOUL.md#新-bot-的-soulmd)、模板和脚本。无法读取时停报。预检任务包与待发正文，发单后核对回执。
 4. **跟进卡片。** 收到“提案待确认”后核对编号、版本、拟建名称与卡片位置，记入[派单日志](../templates/completion.md#派单日志)。提醒派单用户核对卡片并亲自点击 **Create bot**。任务授权允许提交提案，不能替代点击。等待期间不重复提交，不放行业务。卡片被编辑时核对变更，影响范围或验收时先更新任务包。拒绝、撤权或换版后停用原提案，按[异常处理](exception.md)核实现场。
-5. **核实创建结果。** 由 Bots Creater 对照原卡片和新增 ID 配置新 Bot。新增技能须先提交派单用户审核，列清来源、用途、版本、权限与安装位置。卡片状态不明、身份冲突或部分成功时，保留证据查原会话与名册，禁止重发创建命令或删除重建。
-6. **独立验收。** 收到“已创建待验收”后，独立复核者核对确认记录、Orca 新增记录、实际 ID、主目录及配置，回读 `SOUL.md`，查验实际权限、技能及审批依据。职责文字不能证明系统权限已受限。必验项缺证据不放行。通过后 Muse 更新名册记录，按授权另派后续业务。
+5. **核实创建结果。** Bots Creater 在自己的会话中使用 [orca-bot-builder](../bots-creater/skills/orca-bot-builder/SKILL.md)，对照原卡片和新增 ID，按[合成步骤](../bots-creater/SOUL.md#新-bot-的-soulmd)只为该新 Bot 生成、安装并回读 `SOUL.md`。Runbook 和头像候选按包交付。新增技能须先提交派单用户审核，列清来源、用途、版本、权限与安装位置。卡片状态不明、身份冲突或部分成功时，保留证据查原会话与名册，禁止重发创建命令或删除重建。
+6. **独立验收。** 核对确认记录、新增 ID、主目录及实际权限。独立复核者在首次初始化后用 `--check` 回读已安装的 `SOUL.md`，核对原则版本与本单相符、全文只出现一次。对照获批职责检查可自主处理的事项、禁止事项、停报条件与 Runbook，确认技能和权限均有依据。脚本只比对文件，不能证明权限已受限。必验项缺证据不放行。通过后 Muse 更新名册记录，按授权另派后续业务。
 
 ## 快速通道
 

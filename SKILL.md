@@ -9,8 +9,8 @@ description: Muse 向本地 Orca Bots 派单时使用。适用于检查本机环
 
 - **派单用户** 是本单中委托 Muse 调度任务的人，负责定目标、授权、裁决冲突并验收最终成果。
 - **Muse** 是使用本技能的调度角色，负责调度、查证、整合和汇报，不代替指定写作者执笔或指定规划者选候选。
-- **Bots Creater** 是 Muse [创建本地业务 Bot](references/dispatch_sop.md#创建-orca-bot)的唯一执行者。核实并复用已有实例。已获创建和配置授权且本机缺少该角色时，按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)先在本机注册，再安装职责文件和创建技能。
-- 创建业务 Bot 只走标准流程。Bots Creater 使用 `orca-bot-builder` 提交提案，派单用户在 Orca 卡片确认创建。独立验收放行后，Muse 才能另派业务单。
+- **Bots Creater** 是 Muse [创建本地业务 Bot](references/dispatch_sop.md#创建-orca-bot)的唯一执行者。核实并复用已有实例。已获创建和配置授权且本机缺少该角色时，按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)在本机注册并安装创建资源。
+- 创建业务 Bot 只走标准流程。派单用户在 Orca 卡片确认后，Bots Creater 只为本单新增的 Bot 写入[带版本的自主执行原则](bots-creater/templates/execution_principles.md)和角色执行边界。独立验收放行后，Muse 才能另派业务单。普通派单无需重复原则，不追改已有 Bot。
 - **执行 Bot** 只接 Muse 的单，按当前有效任务包生产。
 - **复核者** 必须独立于生产者，任何人不得自审。指定派单用户为唯一审核人时，其他检查仅供参考。
 

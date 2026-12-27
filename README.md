@@ -18,27 +18,34 @@
 
 ## 快速开始
 
-**运行环境**　Windows · Orca · PowerShell · Python 3
+### 在 Windows 上试运行
 
-用 Git 克隆仓库，或下载 ZIP 后解压。请保留完整目录结构，Muse 会从根目录的 [`SKILL.md`](SKILL.md) 加载 `orca-bot-dispatch`，按需读取流程、模板和随包的 Bot。
+在 Windows PowerShell 或 PowerShell 7 中使用 Python 3 即可完成离线预检。实际派单还需要可用的本机 Orca 会话，以及能读取本项目、运行预检、访问 Orca 名册和目标会话的调度助手。本项目把这个角色称为 **Muse**，无需先创建一个叫 Muse 的 Bot。
+
+下载 ZIP 并解压，在含 [SKILL.md](SKILL.md) 的目录打开 PowerShell。使用 Git 的用户也可以运行以下两条命令。
 
 ```powershell
 git clone https://github.com/Fighting-duck/muse-orca.git
 Set-Location -LiteralPath .\muse-orca
-python scripts/preflight_check.py "examples/任务包-v1.md"
 ```
 
-最后一条命令用模拟任务包验证格式，不会发送消息、写入 Orca 或创建 Bot。
+在技能包根目录运行以下命令。若没有 `py` 启动器，把本文命令中的 `py -3` 换成[已核实可用的 Python 3 入口](references/environment.md#windows-首次检查)，例如 `python`。
+
+```powershell
+py -3 -X utf8 scripts/preflight_check.py "examples/任务包-v1.md"
+```
+
+看到“任务包静态检查通过”即表示示例可用。这里没有提供待发正文，提示尚未检查正文是正常的。脚本不会向 Orca 发消息或创建 Bot。
 
 ### 给 Muse 的第一条指令
 
-让 Muse 打开仓库根目录，先用一条只读请求试运行。
+让调度助手打开技能包根目录，先做[只读环境检查](references/environment.md)。不需要填写个人配置文件。
 
-> Muse，请读取当前目录的 SKILL.md，检查本地有没有能比对两份清单的 Bot。列出可复用的角色和职责差异，先不派单。
+> 请读取当前目录的 SKILL.md，作为 Muse 检查本机环境。确认 Python 入口、Orca 名册、可用模型和能比对清单的 Bot。告诉我哪些步骤可用、缺什么。先不派单、不安装、不创建。
 
 确认需要新角色后，可以直接给 Muse 一份有明确边界的请求。
 
-> Muse，授权在本地创建「清单核验员」。如果没有 Bots Creater，先从技能包部署。新 Bot 只读取指定的两份清单并报告差异，不改原件、不增加费用或技能。把创建卡片的位置发给我，验收通过后先不要派业务。
+> Muse，授权在本地创建「清单核验员」。如果没有 Bots Creater，请引导我在 Orca 注册创建专员，授权你为它安装随包的职责和创建技能。新 Bot 只读取指定的两份清单并报告差异，不改原件、不增加费用或额外技能。把创建卡片的位置发给我，验收通过后先不要派业务。
 
 ## 首次部署
 
@@ -46,26 +53,25 @@ python scripts/preflight_check.py "examples/任务包-v1.md"
 
 | 本地状态 | Muse 的操作 |
 | --- | --- |
-| Orca 名册中已有 `Bots Creater` | 按实际 ID 定位主目录，核对会话和技能后复用。保留现有配置与记忆。 |
-| 名册无记录，也没有待确认的卡片或目标目录 | 将整个 [bots-creater](bots-creater/) 文件夹直接复制到当前用户的 `%USERPROFILE%\.orca\bots\`，保留目录名和内部结构。 |
+| Orca 名册中已有 `Bots Creater` | 按实际 ID 定位主目录，核对职责、会话和技能后复用。保留现有配置与记忆。 |
+| 名册可读，确认没有实例、待确认卡片或遗留目录 | 请你在 Orca 中注册创建专员，再按新 ID 定位本机实例。 |
 | 已有待确认的卡片 | 返回原会话和卡片位置，等待确认，不重复创建。 |
-| 目录已存在，名册无记录 | 保留目录，检查未完成的创建请求和注册状态。不要覆盖或重复复制。 |
+| 名册不可读、同名多例或仅有遗留目录 | 先核实身份和注册状态，不覆盖、不重复创建。 |
 
-复制后，应能在以下位置找到职责文件和创建技能。
+需要首次注册时，在 Orca 的 **Bots → + → New bot → Start from scratch** 创建名为 `Bots Creater` 的专员，选择你本机可用且已授权的执行环境。Muse 核对实际 ID 与主目录后，仅为该实例安装以下两项。
 
 ```text
-%USERPROFILE%\.orca\bots\bots-creater\
+<本机创建专员的实际主目录>\
 ├── SOUL.md
-├── bot.json
-└── skills\orca-bot-builder\SKILL.md
+└── skills\orca-bot-builder\    （完整技能目录，含 SKILL.md 和 LICENSE）
 ```
 
 > [!IMPORTANT]
-> **复制文件后还要核对 Orca 名册。** 如果名册仍无记录且没有待确认的请求，请在 [Orca 的新建入口](https://github.com/stablyai/orca/blob/main/docs/site/content/docs/bots/index.mdx) 创建名为 `Bots Creater` 的 Bot。Orca 可能分配 [带数字后缀的目录](https://github.com/stablyai/orca/blob/main/src/main/bots/core/bot-home-allocation.ts#L97-L109)。Muse 按新 ID 找到实际主目录，补齐职责和技能，保留 Orca 生成的身份文件。见[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)。
+> **保留本机身份与记忆。** [随包目录](bots-creater/) 只提供职责和技能。不要把它整体复制成 Bot，也不要覆盖本机的 `bot.json`、`AGENTS.md`、`CLAUDE.md` 或记忆。完成后按[首次部署步骤](references/dispatch_sop.md#首次部署-bots-creater)回读核验。
 
 ## 派单流程
 
-本包在流程和模板中用 `Shiyao` 指代负责授权、裁决和最终验收的用户。
+委托 Muse 调度任务的人称为“派单用户”，负责授权、裁决和最终验收。无需配置姓名。你可以直接说“请叫我李老师”，Muse 会在报批和汇报时使用这个称呼。未指定时，Muse 依次参考你的称呼偏好和可信的会话显示名，无法确定时用“您”或省略称呼。详见[称呼规则](SKILL.md#如何称呼派单用户)。
 
 | 环节 | 负责人 | 完成标志 |
 | --- | --- | --- |
@@ -75,6 +81,8 @@ python scripts/preflight_check.py "examples/任务包-v1.md"
 | 验收与交付 | 独立复核者、Muse | 验收通过，交付版本一致，必要的同步已完成 |
 
 普通任务默认采用[标准流程](references/dispatch_sop.md#标准流程)。单 Bot、低风险可恢复、Muse 能独立核验且无需专审或单独确认的工作，可用[快速短包](references/dispatch_sop.md#快速通道)。
+
+Muse 按职责匹配已有业务 Bot，按[任务难度和可用能力](references/model_routing.md)选择模型。同一模型可承担多个档位，复核者仍须独立。没有指定[交付位置](references/environment.md#交付位置)且任务包和项目均无约定时，产物放在本单任务目录的 `deliverables/` 下。额外同步需明确要求和授权。
 
 ### 创建新 Bot
 
@@ -89,22 +97,25 @@ python scripts/preflight_check.py "examples/任务包-v1.md"
 在仓库根目录运行测试，无需连接 Orca。
 
 ```powershell
-python -B -m unittest discover -s tests -v
+py -3 -B -X utf8 -m unittest discover -s tests -v
 ```
 
-真实派单前，按所选流程运行一条预检命令。文件使用 UTF-8 编码，路径替换为实际任务包或短包的位置。
+真实派单前，按所选流程运行一条预检命令。标准流程同时检查任务包和待发正文，快速通道直接检查短包。文件使用 UTF-8 编码，路径替换为实际位置。
 
 ```powershell
-python scripts/preflight_check.py "任务包.md"
-python scripts/preflight_check.py --quick "短包.txt"
+py -3 -X utf8 scripts/preflight_check.py "任务包.md" --message "派单.txt"
+py -3 -X utf8 scripts/preflight_check.py --quick "短包.txt"
 ```
 
-预检退出码 `0` 表示格式检查通过，`1` 表示任务包需要修改，`2` 表示参数或读取错误。脚本不会核实真实授权、在线状态或卡片结果。
+平台无法调节 `effort` 时填“平台默认”。Fast 默认禁用。仅在核实用户明确允许本单使用 Fast 后才给该次命令追加 `--allow-fast`。该参数只影响静态检查，不开启模式，也不授权付费。
+
+预检退出码 `0` 表示格式检查通过，`1` 表示任务包或正文需要修改，`2` 表示参数或读取错误。通过后原样发送多行正文。脚本不会核实真实授权、在线状态或卡片结果。
 
 ## 文档索引
 
 | 我想了解 | 入口 |
 | --- | --- |
+| 如何检查环境和确定输出位置 | [本机环境与交付位置](references/environment.md) |
 | Muse 何时可以派单 | [技能入口](SKILL.md) · [授权规则](references/authorization.md) · [业务要求](references/domain_rules.md) |
 | 如何选人、定档、处理阻塞 | [派单流程](references/dispatch_sop.md) · [模型路由](references/model_routing.md) · [异常恢复](references/exception.md) |
 | 怎样写一张可执行的单 | [派单方案](templates/dispatch_plan.md) · [任务包](templates/task_package.md) · [发单与回执](templates/dispatch_message.md) · [完整示例](examples/任务包-v1.md) |

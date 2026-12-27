@@ -1,4 +1,4 @@
-"""只读检查 Muse 派单前的标准任务包或快速通道短包。"""
+"""只读检查 Muse 派单前的标准任务包、待发正文或快速通道短包。"""
 
 import argparse
 import os
@@ -33,6 +33,27 @@ BLOCKED = re.compile(
 def split_fields(text):
     # 只按独立的斜杠分隔，保留文件路径、URL 和日期。
     return [part.strip() for part in re.split(r"(?<!\S)/(?!\S)", text)]
+
+
+def check_message(text, quick=False):
+    # 只检查行首，保留回执里的「｜」和长字段的续行。
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    titles = ("【快速单】",) if quick else ("【执行单】", "【复核单】")
+    if quick:
+        labels = ("输入 / 允许操作 / 输出", "通过条件 / 证据", "档位 / 决定维度 / effort / 升档条件")
+    else:
+        labels = ("当前有效包路径", "任务", "边界", "交付 / 证据", "验收")
+    missing = []
+    if not lines or not lines[0].startswith(titles):
+        missing.append("派单标题")
+    for label in ("任务编号 / 版本", *labels, "停报条件"):
+        if not any(line.startswith((label + "：", label + ":")) for line in lines):
+            missing.append(label)
+    if not any(line.startswith("请") and "回复" in line for line in lines):
+        missing.append("回复要求")
+    if missing:
+        return ["请按派单模板补齐并用真实换行单独起行：" + "、".join(missing) + "。"]
+    return []
 
 
 def parse_package(text, quick):
@@ -94,7 +115,7 @@ def parse_package(text, quick):
     return fields, errors
 
 
-def check_package(text, path, quick=False):
+def check_package(text, path, quick=False, *, allow_fast=False):
     fields, errors = parse_package(text, quick)
     required = COMMON + (QUICK if quick else STANDARD)
     missing = [name for name in required if name not in fields]
@@ -108,8 +129,8 @@ def check_package(text, path, quick=False):
         errors.append("档位应为 T1、T2、T3 或 T4。")
     if fields.get("决定维度") and not any(d in fields["决定维度"] for d in DIMENSIONS):
         errors.append("决定维度应注明" + "、".join(DIMENSIONS) + "中的一项。")
-    if re.search(r"\bfast\b", fields.get("effort", ""), re.IGNORECASE | re.ASCII):
-        errors.append("Bot 禁用 fast 模式，请填写 effort。")
+    if not allow_fast and re.search(r"\bfast\b", fields.get("effort", ""), re.IGNORECASE | re.ASCII):
+        errors.append("默认禁用 fast 模式。仅在用户明确允许本单使用 Fast 后加 --allow-fast。")
 
     for name in ("授权依据", "单独确认记录", "上游放行凭据"):
         if BLOCKED.search(fields.get(name, "")):
@@ -144,29 +165,42 @@ def check_package(text, path, quick=False):
     return errors
 
 
+def read_text(filename):
+    if filename == "-":
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    return Path(filename).read_text(encoding="utf-8-sig")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("package", metavar="任务包", help="UTF-8 文本文件。短包可用 - 从标准输入读取。")
-    parser.add_argument("--quick", action="store_true", help="按快速通道短包检查")
+    parser.add_argument("--allow-fast", action="store_true", help="已核实用户明确允许本单使用 Fast，仍需单独确认费用")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quick", action="store_true", help="按快速通道短包检查")
+    mode.add_argument("--message", metavar="正文", help="同时检查标准派单正文的换行，支持 UTF-8 文件或 - 标准输入")
     args = parser.parse_args()
     path = Path(args.package)
+    if args.package == "-" and not args.quick:
+        parser.error("标准包需要核对路径，请提供任务包文件。")
     try:
-        if args.package == "-":
-            if not args.quick:
-                parser.error("标准包需要核对路径，请提供任务包文件。")
-            text = sys.stdin.buffer.read().decode("utf-8-sig")
-        else:
-            text = path.read_text(encoding="utf-8-sig")
+        text = read_text(args.package)
+        errors = check_package(text, path, args.quick, allow_fast=args.allow_fast)
+        if args.quick:
+            errors.extend(check_message(text, quick=True))
+        elif args.message is not None:
+            errors.extend(check_message(read_text(args.message)))
     except (OSError, UnicodeError) as error:
-        parser.error(f"无法读取任务包，请核对路径和 UTF-8 编码。{error}")
+        parser.error(f"无法读取任务包或正文，请核对路径和 UTF-8 编码。{error}")
 
-    errors = check_package(text, path, args.quick)
     if errors:
         for error in errors:
             print(f"[未通过] {error}", file=sys.stderr)
         return 1
 
-    print("任务包静态检查通过，仍需人工确认派单条件。")
+    if args.quick or args.message is not None:
+        print("任务包静态检查和派单正文换行检查通过，仍需人工确认派单条件。")
+    else:
+        print("任务包静态检查通过，尚未检查派单正文。发单前请加 --message 检查待发原文。")
     if args.quick:
         print("核对快速通道四项条件，包括可恢复性与 Muse 独立核验资格。")
     print("核实授权及单独确认、上游放行、业务限制、实际输入、Bot 状态、会话和模型配置。")
